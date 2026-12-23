@@ -865,10 +865,10 @@ addEventListener('keydown', e => { if ($('#gate').hidden) return; if (e.key === 
 async function intro() {
   const box = $('#intro'), cv = $('#introCv'), c = cv.getContext('2d'), T1 = $('#introT'), T2 = $('#introS');
   const dpr = Math.min(devicePixelRatio || 1, 2), W = box.clientWidth, H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr);
-  await document.fonts.ready;
-  await wait(900); T1.textContent = 'Quelque chose t’attend.'; gsap.from(T1, {opacity: 0, y: 10, duration: 1.4});
-  let tapped = false; const tap = new Promise(r => box.addEventListener('pointerdown', () => { tapped = true; r(); }, {once: true}));
-  await Promise.race([wait(2200), tap]); if (!tapped) gsap.to(T1, {opacity: 0, duration: .5, onComplete: () => { if (tapped) return; T1.textContent = 'Touche l’écran.'; gsap.to(T1, {opacity: 1, duration: 1}); }});
+  let tapped = false; const tap = new Promise(r => { const f = () => { if (tapped) return; tapped = true; r(); }; box.addEventListener('pointerdown', f); box.addEventListener('touchstart', f, {passive: true}); box.addEventListener('click', f); });
+  await Promise.race([document.fonts.ready, wait(1500)]);
+  if (!tapped) { await Promise.race([wait(600), tap]); T1.textContent = 'Quelque chose t’attend.'; gsap.from(T1, {opacity: 0, y: 10, duration: 1.2}); }
+  await Promise.race([wait(1600), tap]); if (!tapped) gsap.to(T1, {opacity: 0, duration: .5, onComplete: () => { if (tapped) return; T1.textContent = 'Touche l’écran.'; T1.style.color = '#fff'; T1.style.fontSize = '23px'; gsap.fromTo(T1, {opacity: .4}, {opacity: 1, duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut'}); }});
   await tap;
   Snd.init(); Snd.startMusic();
   // ÉOLE en particules
